@@ -1,0 +1,92 @@
+/* Global Design Tokens, Fonts & Base Typography (Universal Subject-Agnostic Theme) */
+@font-face {
+  font-family: AnekMl;
+  src: url(../fonts/anek-malayalam.woff2) format('woff2');
+  font-weight: 100 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: Anek;
+  src: url(../fonts/anek-latin.woff2) format('woff2');
+  font-weight: 100 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: Hand;
+  src: url(../fonts/kalam.woff2) format('woff2');
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --deep: #13294a;
+  --board: #1d3a5f;
+  --board2: #27496f;
+  --rail: #b98a4e;
+  --chalk: #f6f2e6;
+  --sun: #ffd257;
+  --sun-dark: #d39c00;
+  --sky: #8fd0f5;
+  --coral: #ffa294;
+  --coral-strong: #ff7f6e;
+  --mint: #9be3ae;
+  --paper: #ffffff;
+  --square: #d9e8f5;
+  --ink: #1b2a6b;
+  --ink-hover: #26398c;
+  --text: #1a2233;
+  --soft: #4c566b;
+  --line: #c9d6e3;
+  --foot-bg: #eef3f8;
+  --voice-bg: #e2ecff;
+  --good: #13724a;
+  --good-bg: #e4f6ea;
+  --pen: #c62f3d;
+  --pen-bg: #ffe9ea;
+  --warn-bg: #fff6d6;
+  --warn-line: #e8ca65;
+  --info-bg: #eaf1ff;
+  --pad: max(16px, env(safe-area-inset-left, 0px));
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--text);
+  font: 500 16px/1.45 AnekMl, Anek, 'Noto Sans Malayalam', 'Segoe UI', Roboto, sans-serif;
+  overflow-x: clip;
+}
+button, input, select { font: inherit; color: inherit; }
+a { color: var(--ink); }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid #2f63ff; outline-offset: 2px; border-radius: 6px; }
+
+.ic {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -0.2em;
+  flex: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  html { scroll-behavior: auto; }
+}
