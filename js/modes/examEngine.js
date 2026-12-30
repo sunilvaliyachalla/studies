@@ -1,7 +1,7 @@
 /* Timed UPST Exam Simulator with Countdown Timer, Clickable Question Palette, Mark-for-Review & Analytics */
 import { renderNotebookShell, bindNotebookCommon } from '../components/notebookPanel.js';
 import { recordExamResult, getState, tPlain } from '../store.js';
-import { playSfx } from '../audio.js';
+import { playSfx, autoSpeak } from '../audio.js';
 
 function fmtTime(sec) {
   const m = Math.floor(sec / 60);
@@ -63,6 +63,7 @@ export function mountExamEngine(container, { title, chapterId = null, questions,
       if (remaining === 0) submit();
     }, 1000);
     render();
+    if (questions[0]) autoSpeak(questions[0].q, 'tap');
   }
 
   function render() {
@@ -199,12 +200,12 @@ export function mountExamEngine(container, { title, chapterId = null, questions,
     }
 
     container.querySelectorAll('[data-jump]').forEach(btn => {
-      btn.addEventListener('click', () => { idx = Number(btn.dataset.jump); playSfx('tap'); render(); });
+      btn.addEventListener('click', () => { idx = Number(btn.dataset.jump); playSfx('tap'); render(); autoSpeak(questions[idx].q, 'tap'); });
     });
     container.querySelectorAll('[data-eopt]').forEach(btn => {
       btn.addEventListener('click', () => { answers[idx] = Number(btn.dataset.eopt); playSfx('tap'); render(); });
     });
-    container.querySelector('#btn-prev')?.addEventListener('click', () => { if (idx > 0) { idx--; render(); } });
+    container.querySelector('#btn-prev')?.addEventListener('click', () => { if (idx > 0) { idx--; render(); autoSpeak(questions[idx].q, 'tap'); } });
     container.querySelector('#btn-submit-early')?.addEventListener('click', submit);
 
     bindNotebookCommon(container, {
@@ -215,7 +216,7 @@ export function mountExamEngine(container, { title, chapterId = null, questions,
         render();
       },
       onMain: () => {
-        if (idx < questions.length - 1) { idx++; playSfx('tap'); render(); }
+        if (idx < questions.length - 1) { idx++; playSfx('tap'); render(); autoSpeak(questions[idx].q, 'tap'); }
         else submit();
       }
     });

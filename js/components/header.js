@@ -1,14 +1,23 @@
-/* Top Bar (< Title, Chapter Drawer, Language Toggle, Voice Toggle) */
-import { getLang, setLang, getSound, getChapterProgress } from '../store.js';
-import { toggleSound } from '../audio.js';
+/* Top Bar (< Title, Chapter Drawer, Language Toggle, Speed, 3-Mode Voice Toggle) */
+import { getLang, setLang, getChapterProgress } from '../store.js';
+import { getAudioMode, toggleSound, getVoiceSpeed, cycleVoiceSpeed } from '../audio.js';
 
 const ICON_BACK = `<svg class="ic" width="22" height="22" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>`;
 const ICON_MENU = `<svg class="ic" width="20" height="20" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>`;
-const ICON_VOL_ON = `<svg class="ic" width="20" height="20" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/></svg>`;
+const ICON_VOL_ALL = `<svg class="ic" width="20" height="20" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/></svg>`;
+const ICON_VOL_TONE = `<svg class="ic" width="20" height="20" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 9.5a4 4 0 010 5"/></svg>`;
 const ICON_VOL_OFF = `<svg class="ic" width="20" height="20" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>`;
 
+function voiceIcon(m) {
+  return m === 'all' ? ICON_VOL_ALL : (m === 'tones' ? ICON_VOL_TONE : ICON_VOL_OFF);
+}
+function voiceLabel(m) {
+  return m === 'all' ? 'Voice' : (m === 'tones' ? 'Tones' : 'Muted');
+}
+
 export function renderHeader(title, { showDrawer = true } = {}) {
-  const snd = getSound();
+  const mode = getAudioMode();
+  const speed = getVoiceSpeed();
   const lang = getLang();
   const langLbl = lang === 'both' ? 'ML+EN' : (lang === 'ml' ? 'മലയാളം' : 'EN');
   return `
@@ -17,9 +26,10 @@ export function renderHeader(title, { showDrawer = true } = {}) {
       ${showDrawer ? `<button type="button" class="icon-btn" id="btn-drawer" aria-label="Chapters">${ICON_MENU}</button>` : ''}
       <h1>${title}</h1>
       <div class="bar-right">
+        <button type="button" class="lang-mini" id="btn-speed" aria-label="Voice speed" title="Voice speed">${speed}×</button>
         <button type="button" class="lang-mini" id="btn-lang" aria-label="Switch language">${langLbl}</button>
-        <button type="button" class="snd" id="btn-snd" data-mode="${snd}" aria-label="Toggle voice">
-          ${snd === 'on' ? ICON_VOL_ON : ICON_VOL_OFF}<span>Voice</span>
+        <button type="button" class="snd" id="btn-snd" data-mode="${mode}" aria-label="Cycle audio mode: Voice, Tones, Off" title="Voice / Tones / Off">
+          ${voiceIcon(mode)}<span>${voiceLabel(mode)}</span>
         </button>
       </div>
     </header>
@@ -32,7 +42,15 @@ export function bindHeaderEvents(root, { chapters, currentId, onLangChange, onRe
     sndBtn.addEventListener('click', () => {
       const m = toggleSound();
       sndBtn.dataset.mode = m;
-      sndBtn.innerHTML = `${m === 'on' ? ICON_VOL_ON : ICON_VOL_OFF}<span>Voice</span>`;
+      sndBtn.innerHTML = `${voiceIcon(m)}<span>${voiceLabel(m)}</span>`;
+    });
+  }
+
+  const spBtn = root.querySelector('#btn-speed');
+  if (spBtn) {
+    spBtn.addEventListener('click', () => {
+      const next = cycleVoiceSpeed();
+      spBtn.textContent = `${next}×`;
     });
   }
 

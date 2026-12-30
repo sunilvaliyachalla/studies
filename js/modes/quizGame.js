@@ -1,8 +1,8 @@
 /* Gamified Quiz Game Engine (XP, Streaks, Bonus Timer Bar, Retry Missed Questions, Stars) */
 import { renderSimFigure } from '../visuals/simulationStage.js';
-import { renderNotebookShell, bindNotebookCommon } from '../components/notebookPanel.js';
+import { renderNotebookShell, bindNotebookCommon, speakBtnHtml } from '../components/notebookPanel.js';
 import { recordQuizResult, getChapterProgress, tPlain } from '../store.js';
-import { playSfx } from '../audio.js';
+import { playSfx, autoSpeak, speak } from '../audio.js';
 
 function starsSvg(count, big = false) {
   const sz = big ? 30 : 18;
@@ -48,6 +48,7 @@ export function mountQuizGame(container, chapter, { onProgressUpdate }) {
     hintOpen = false;
     startBonus();
     render();
+    if (queue[0]) autoSpeak(queue[0].q, 'tap');
   }
 
   function startBonus() {
@@ -149,10 +150,12 @@ export function mountQuizGame(container, chapter, { onProgressUpdate }) {
         }).join('')}
       </div>
     `;
+    const fbTxt = answered ? tPlain(q.explain || '') : '';
     const fbHtml = answered
-      ? `<div class="backsay ${picked === q.answer ? 'yes' : 'no'}">${picked === q.answer ? '✓ ' : '✗ '}${tPlain(q.explain || '')}</div>`
+      ? `<div class="backsay ${picked === q.answer ? 'yes' : 'no'}">${picked === q.answer ? '✓ ' : '✗ '}${fbTxt}${fbTxt ? speakBtnHtml(fbTxt, 'Read explanation') : ''}</div>`
       : '';
-    const hintHtml = hintOpen && q.hint ? `<div class="aidbox">💡 ${tPlain(q.hint)}</div>` : '';
+    const hintTxt = hintOpen && q.hint ? tPlain(q.hint) : '';
+    const hintHtml = hintOpen && q.hint ? `<div class="aidbox">💡 ${hintTxt}${speakBtnHtml(hintTxt, 'Read hint')}</div>` : '';
 
     container.innerHTML = `
       <div class="desk">
@@ -198,11 +201,13 @@ export function mountQuizGame(container, chapter, { onProgressUpdate }) {
           points += gain;
           statuses[idx] = usedHint ? 'half' : 'full';
           playSfx('ok');
+          autoSpeak(q.explain || { ml: 'ശരിയുത്തരം!', en: 'Correct!' }, 'ok');
         } else {
           streak = 0;
           statuses[idx] = 'miss';
           retryQueue.push(q);
           playSfx('bad');
+          autoSpeak(q.explain || { ml: 'തെറ്റായ ഉത്തരം.', en: 'Not quite.' }, 'bad');
         }
         render();
       });
@@ -210,7 +215,7 @@ export function mountQuizGame(container, chapter, { onProgressUpdate }) {
 
     bindNotebookCommon(container, {
       ask: q.q,
-      onHelp: () => { usedHint = true; hintOpen = true; playSfx('tap'); render(); },
+      onHelp: () => { usedHint = true; hintOpen = true; playSfx('tap'); if (q.hint) speak(q.hint); render(); },
       onMain: () => {
         if (!answered) return;
         if (idx < queue.length - 1) {
@@ -221,6 +226,7 @@ export function mountQuizGame(container, chapter, { onProgressUpdate }) {
           hintOpen = false;
           startBonus();
           render();
+          autoSpeak(queue[idx].q, 'tap');
         } else {
           finished = true;
           playSfx('win');

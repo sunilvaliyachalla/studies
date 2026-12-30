@@ -1,8 +1,8 @@
 /* Controller for Easy start, Try it, Spot it & See why interactive learning modes */
 import { renderStage, renderMiniFigure } from '../components/stageRenderer.js';
-import { renderNotebookShell, renderKeypadToggle, bindNotebookCommon, renderExamTip } from '../components/notebookPanel.js';
+import { renderNotebookShell, renderKeypadToggle, bindNotebookCommon, renderExamTip, speakBtnHtml } from '../components/notebookPanel.js';
 import { markModeDone, t, tPlain } from '../store.js';
-import { playSfx } from '../audio.js';
+import { playSfx, autoSpeak, speak } from '../audio.js';
 
 const MODE_LABELS = {
   easy: { ml: 'തുടക്കം', en: 'Easy start' },
@@ -59,8 +59,10 @@ export function mountLessonMode(container, chapter, mode, { onProgressUpdate }) 
       `;
     }
 
-    const feedbackHtml = feedback ? `<div class="backsay ${feedback.kind}">${tPlain(feedback.text)}</div>` : '';
-    const hintHtml = (hintOpen && step.hint ? `<div class="aidbox">💡 ${tPlain(step.hint)}</div>` : '') + (solved || step.showTipAlways ? renderExamTip(step.examTip) : '');
+    const fbTxt = feedback ? tPlain(feedback.text) : '';
+    const feedbackHtml = feedback ? `<div class="backsay ${feedback.kind}">${fbTxt}${speakBtnHtml(fbTxt, 'Read feedback')}</div>` : '';
+    const hintTxt = hintOpen && step.hint ? tPlain(step.hint) : '';
+    const hintHtml = (hintOpen && step.hint ? `<div class="aidbox">💡 ${hintTxt}${speakBtnHtml(hintTxt, 'Read hint')}</div>` : '') + (solved || step.showTipAlways ? renderExamTip(step.examTip) : '');
 
     const mainLabel = isTaskCompleted
       ? (idx < steps.length - 1 ? 'Next → / അടുത്തത്' : 'Finish tab →')
@@ -95,6 +97,7 @@ export function mountLessonMode(container, chapter, mode, { onProgressUpdate }) 
         solved = true;
         feedback = { kind: 'yes', text: step.success || { ml: 'വളരെ നന്ന്! കൃത്യമായി പൂർത്തിയാക്കി.', en: 'Well done! You built it accurately.' } };
         playSfx('ok');
+        autoSpeak(feedback.text, 'ok');
         render();
       },
       onInteract: () => {
@@ -121,11 +124,13 @@ export function mountLessonMode(container, chapter, mode, { onProgressUpdate }) 
           solved = true;
           feedback = { kind: 'yes', text: step.success || step.check.explain || { ml: 'ശരിയുത്തരം!', en: 'Correct answer!' } };
           playSfx('ok');
+          autoSpeak(feedback.text, 'ok');
         } else {
           wrongOpts.add(choice);
           wrongCount++;
           feedback = { kind: 'no', text: step.check.wrongHint || { ml: 'വീണ്ടും ശ്രമിക്കൂ. സൂചന കാണാൻ Help me അമർത്താം.', en: 'Try again. Tap Help me for a hint.' } };
           playSfx('bad');
+          autoSpeak(feedback.text, 'bad');
           const np = container.querySelector('#note-pane');
           if (np) { np.classList.remove('off'); void np.offsetWidth; np.classList.add('off'); }
         }
@@ -138,6 +143,7 @@ export function mountLessonMode(container, chapter, mode, { onProgressUpdate }) 
       onHelp: () => {
         hintOpen = true;
         playSfx('tap');
+        if (step.hint) speak(step.hint);
         render();
       },
       onMain: handleMain,
@@ -167,16 +173,19 @@ export function mountLessonMode(container, chapter, mode, { onProgressUpdate }) 
           solved = true;
           feedback = { kind: 'yes', text: step.success || step.check.explain || { ml: 'കൃത്യമായ ഉത്തരം!', en: 'Spot on!' } };
           playSfx('ok');
+          autoSpeak(feedback.text, 'ok');
         } else {
           wrongCount++;
           feedback = { kind: 'no', text: step.check.wrongHint || { ml: `ഉത്തരം വീണ്ടും പരിശോധിക്കൂ (${step.check.prefix || ''})`, en: 'Double-check your calculation and try again.' } };
           playSfx('bad');
+          autoSpeak(feedback.text, 'bad');
         }
         render();
       } else {
         // Gentle nudge to finish interactive task
         feedback = { kind: 'info', text: { ml: 'മുകളിലെ ബോർഡിലെ പ്രവർത്തനം അല്ലെങ്കിൽ ഓപ്ഷൻ പൂർത്തിയാക്കൂ.', en: 'Complete the activity or select an option first.' } };
         playSfx('tap');
+        autoSpeak(feedback.text, 'tap');
         render();
       }
       return;
@@ -194,6 +203,7 @@ export function mountLessonMode(container, chapter, mode, { onProgressUpdate }) 
       wrongOpts.clear();
       playSfx('tap');
       render();
+      autoSpeak(steps[idx].ask, 'tap');
     } else {
       markModeDone(chapter.id, mode, 15);
       playSfx('win');
@@ -205,4 +215,5 @@ export function mountLessonMode(container, chapter, mode, { onProgressUpdate }) 
   }
 
   render();
+  autoSpeak(steps[0].ask, 'none');
 }
