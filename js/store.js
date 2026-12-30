@@ -133,12 +133,50 @@ export function resetAll() {
   save();
 }
 
+const KEEP_ML_ACRONYMS = new Set([
+  'CPCRI', 'CTCRI', 'RRII', 'KAU', 'ISRO', 'FSSAI', 'WHO',
+  'MRI', 'LED', 'CFL', 'LCD', 'MCB', 'BCG', 'OPV', 'DPT', 'PCV', 'RVV', 'MR',
+  'BMI', 'BP', 'TB', 'DNA', 'RNA', 'HDL', 'LDL', 'ATP', 'RBC', 'WBC', 'ORS',
+  'LPG', 'CNG', 'CFC', 'UV', 'IR', 'AC', 'DC', 'SI', 'HP', 'KE', 'PE',
+  'FLHR', 'FRHR', 'EMI', 'SONAR', 'VIBGYOR', 'CO₂', 'O₂', 'N₂', 'H₂O', 'H₂', 'CH₄'
+]);
+
+export function stripEnglishForMl(raw) {
+  if (!raw || typeof raw !== 'string') return '';
+  // Only strip if string actually contains Malayalam script
+  if (!/[\u0d00-\u0d7f]/.test(raw)) return raw;
+  let s = raw;
+  // Remove parentheticals containing English text (supports 1 level nested parens like (Mg(OH)₂))
+  s = s.replace(/\s*\(((?:[^()]+|\([^()]*\))*)\)/g, (full, inner) => {
+    const trimmed = inner.trim();
+    if (!/[A-Za-z]/.test(trimmed)) return full;
+    if (KEEP_ML_ACRONYMS.has(trimmed)) return full;
+    // Mixed Malayalam + English inside parens: keep the Malayalam part cleanly
+    if (/[\u0d00-\u0d7f]/.test(trimmed)) {
+      const cleaned = trimmed
+        .replace(/\s*\/\s*[A-Za-z][A-Za-z0-9\s\-&'’.,²³°Ωλθμ]*/g, '')
+        .replace(/[A-Za-z][A-Za-z0-9\s\-&'’.,:]*\s*[—–\-]\s*/g, '')
+        .replace(/\b(?:Unit|SCERT|pH|km|kg|cm|mm|m|s|N|J|W|V|A|Hz|dB|ly)\b/g, (m) => m === 'Unit' ? '' : m)
+        .replace(/\s+/g, ' ')
+        .trim();
+      return cleaned && /[\u0d00-\u0d7f]/.test(cleaned) ? ` (${cleaned})` : '';
+    }
+    return '';
+  });
+  // Remove stray "SCERT VI Unit 7-ൽ" style textbook tags
+  s = s.replace(/\bSCERT\s+[IVX]+\s+Unit\s+\d+\s*[–\-—]?\s*/gi, '');
+  s = s.replace(/\bSCERT\s+[IVX]+\b/gi, '');
+  // Clean up spacing around punctuation
+  s = s.replace(/\s+([?.!,;:])/g, '$1').replace(/\s{2,}/g, ' ').trim();
+  return s;
+}
+
 export function t(obj, lang = getLang()) {
   if (obj == null) return '';
-  if (typeof obj === 'string') return obj;
+  if (typeof obj === 'string') return lang === 'ml' ? stripEnglishForMl(obj) : obj;
   const ml = obj.ml || obj.en || '';
   const en = obj.en || obj.ml || '';
-  if (lang === 'ml') return ml;
+  if (lang === 'ml') return stripEnglishForMl(ml);
   if (lang === 'en') return en;
   if (ml === en) return ml;
   return `${ml}<span class="en-line">${en}</span>`;
@@ -146,11 +184,11 @@ export function t(obj, lang = getLang()) {
 
 export function tPlain(obj, lang = getLang()) {
   if (obj == null) return '';
-  if (typeof obj === 'string') return obj;
+  if (typeof obj === 'string') return lang === 'ml' ? stripEnglishForMl(obj) : obj;
   const ml = obj.ml || obj.en || '';
   const en = obj.en || obj.ml || '';
   if (lang === 'en') return en;
-  if (lang === 'ml') return ml;
+  if (lang === 'ml') return stripEnglishForMl(ml);
   if (!en || ml === en) return ml;
   const mlLow = ml.toLowerCase();
   const enLow = en.toLowerCase().trim();

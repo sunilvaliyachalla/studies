@@ -89,8 +89,12 @@ function openDrawer(chapters, currentId) {
         ${chapters.map(c => {
           const p = getChapterProgress(c.id);
           const done = Object.values(p.doneModes).filter(Boolean).length;
+          const lang = getLang();
+          const titleHtml = lang === 'ml'
+            ? `${c.num}. ${c.title.ml}`
+            : (lang === 'en' ? `${c.num}. ${c.title.en}` : `${c.num}. ${c.title.ml}<br><small style="color:var(--soft);font-weight:500">${c.title.en}</small>`);
           return `<a class="drawer-item ${c.id === currentId ? 'cur' : ''}" href="#${c.id}/easy">
-            <span>${c.num}. ${c.title.ml}<br><small style="color:var(--soft);font-weight:500">${c.title.en}</small></span>
+            <span>${titleHtml}</span>
             <span style="font-size:12px;color:${done >= 4 ? 'var(--good)' : 'var(--soft)'}">${done}/6</span>
           </a>`;
         }).join('')}

@@ -32,7 +32,7 @@ export function mountExamEngine(container, { title, chapterId = null, questions,
     const attempted = answers.filter(a => a !== null).length;
     const accuracy = questions.length ? Math.round((correct / questions.length) * 100) : 0;
     recordExamResult({
-      scope: title,
+      scope: typeof title === 'string' ? title : (title?.en || title?.ml || 'Exam'),
       chapterId,
       score: correct,
       total: questions.length,
@@ -74,7 +74,7 @@ export function mountExamEngine(container, { title, chapterId = null, questions,
           <section class="board">
             <div style="text-align:center;color:var(--chalk);max-width:440px;padding:10px">
               <div style="color:var(--sun);font-size:13px;font-weight:750;letter-spacing:.05em">UPST / TTC EXAM SIMULATOR</div>
-              <h2 style="font-size:24px;margin:8px 0">${title}</h2>
+              <h2 style="font-size:24px;margin:8px 0">${tPlain(title)}</h2>
               <p style="font-size:14.5px;opacity:.9">${questions.length} Multiple Choice Questions · ${Math.round(durationSec / 60)} min Timer · Question Palette · Instant Analytics</p>
             </div>
           </section>
@@ -176,7 +176,7 @@ export function mountExamEngine(container, { title, chapterId = null, questions,
           </div>
         </section>
         ${renderNotebookShell({
-          modeLabel: q.chapterTitle || 'Exam Mode',
+          modeLabel: q.chapterTitle ? tPlain(q.chapterTitle) : 'Exam Mode',
           progressText: `${idx + 1} of ${questions.length}`,
           ask: q.q,
           bodyHtml,

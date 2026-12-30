@@ -1,5 +1,5 @@
 /* Rich Offline Audio Engine: Bundled Neural Malayalam MP3s (ml-IN-SobhanaNeural) + Web Speech Fallback + Web Audio SFX */
-import { getSound, setSound, getLang } from './store.js';
+import { getSound, setSound, getLang, stripEnglishForMl } from './store.js';
 import { ML_CLIPS } from '../audio/ml/clips.js';
 
 // Modes: 'all' (voice + tones), 'tones' (SFX only), 'off' (silent)
@@ -247,11 +247,11 @@ function speakSynthesis(content, token) {
   if (lang === 'en' && en) {
     text = cleanForSpeech(en); langCode = 'en-IN'; voice = enVoice;
   } else if (mlVoice && ml) {
-    text = cleanForSpeech(ml); langCode = 'ml-IN'; voice = mlVoice;
+    text = cleanForSpeech(stripEnglishForMl(ml)); langCode = 'ml-IN'; voice = mlVoice;
   } else if (en && enVoice) {
     text = cleanForSpeech(en); langCode = 'en-IN'; voice = enVoice;
   } else {
-    text = cleanForSpeech(en || ml); langCode = ml ? 'ml-IN' : 'en-IN'; voice = enVoice || mlVoice;
+    text = cleanForSpeech(lang === 'ml' ? stripEnglishForMl(ml) : (en || ml)); langCode = ml ? 'ml-IN' : 'en-IN'; voice = enVoice || mlVoice;
   }
   if (!text) return false;
 

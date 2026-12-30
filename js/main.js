@@ -209,14 +209,14 @@ function renderSyllabus() {
 async function renderMock(scope = 'all') {
   document.body.classList.add('inside');
   const scopeMeta = {
-    c5: { label: 'SCERT Class 5 Mock Exam (Parts 1 & 2)', target: 20 },
-    c6: { label: 'SCERT Class 6 Mock Exam (Parts 1 & 2)', target: 20 },
-    c7: { label: 'SCERT Class 7 Mock Exam (Parts 1 & 2)', target: 20 },
-    phychem: { label: 'UPST Physics & Chemistry Mock Exam', target: 20 },
-    all: { label: 'UPST / TTC Grand Science Mock Exam (All 6 Books)', target: 30 }
-  }[scope] || { label: 'UPST / TTC Grand Science Mock Exam', target: 30 };
+    c5: { label: { ml: 'ക്ലാസ് 5 മോക്ക് പരീക്ഷ (ഭാഗം 1 & 2)', en: 'SCERT Class 5 Mock Exam (Parts 1 & 2)' }, target: 20 },
+    c6: { label: { ml: 'ക്ലാസ് 6 മോക്ക് പരീക്ഷ (ഭാഗം 1 & 2)', en: 'SCERT Class 6 Mock Exam (Parts 1 & 2)' }, target: 20 },
+    c7: { label: { ml: 'ക്ലാസ് 7 മോക്ക് പരീക്ഷ (ഭാഗം 1 & 2)', en: 'SCERT Class 7 Mock Exam (Parts 1 & 2)' }, target: 20 },
+    phychem: { label: { ml: 'ഭൗതികശാസ്ത്രവും രസതന്ത്രവും മോക്ക് പരീക്ഷ', en: 'UPST Physics & Chemistry Mock Exam' }, target: 20 },
+    all: { label: { ml: 'UPST / TTC സയൻസ് ഗ്രാൻഡ് മോക്ക് പരീക്ഷ', en: 'UPST / TTC Grand Science Mock Exam (All 6 Books)' }, target: 30 }
+  }[scope] || { label: { ml: 'UPST / TTC സയൻസ് ഗ്രാൻഡ് മോക്ക് പരീക്ഷ', en: 'UPST / TTC Grand Science Mock Exam' }, target: 30 };
 
-  app.innerHTML = `${renderHeader(scopeMeta.label)}<div id="mode-host" class="desk" style="flex:1;min-height:0;align-items:center;justify-content:center;color:var(--chalk)">Loading question bank...</div>`;
+  app.innerHTML = `${renderHeader(tPlain(scopeMeta.label))}<div id="mode-host" class="desk" style="flex:1;min-height:0;align-items:center;justify-content:center;color:var(--chalk)">Loading question bank...</div>`;
   bindHeaderEvents(app, { chapters: CHAPTERS, onRerender: () => renderMock(scope) });
 
   const poolChapters = scope === 'all' ? CHAPTERS : CHAPTERS.filter(c => c.part === scope);
@@ -224,7 +224,10 @@ async function renderMock(scope = 'all') {
   for (const meta of poolChapters) {
     try {
       const ch = await loadChapter(meta);
-      (ch.quiz || []).forEach(q => all.push({ ...q, chapterTitle: `${meta.num}. ${meta.title.en}` }));
+      (ch.quiz || []).forEach(q => all.push({
+        ...q,
+        chapterTitle: { ml: `${meta.num}. ${meta.title.ml}`, en: `${meta.num}. ${meta.title.en}` }
+      }));
     } catch (_) {}
   }
   // Shuffle deterministically-fresh on each launch using Fisher-Yates
@@ -289,7 +292,7 @@ async function renderLesson(meta, mode) {
     activeCleanup = mountQuizGame(host, chapter, { onProgressUpdate: refreshChrome });
   } else if (mode === 'exam') {
     activeCleanup = mountExamEngine(host, {
-      title: `${meta.num}. ${chapter.title.en}`,
+      title: { ml: `${meta.num}. ${chapter.title.ml}`, en: `${meta.num}. ${chapter.title.en}` },
       chapterId: chapter.id,
       questions: chapter.quiz || [],
       durationSec: Math.max(180, (chapter.quiz || []).length * 45),
