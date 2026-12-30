@@ -9,8 +9,9 @@ const ICON_KEY = `<svg class="ic" width="16" height="16" viewBox="0 0 24 24"><re
 
 let unsubAudio = null;
 
-export function speakBtnHtml(payloadAttr, label = 'Read aloud') {
-  return `<button type="button" class="voice-mini" data-speak-text="${payloadAttr.replace(/"/g, '&quot;')}" aria-label="${label}">${ICON_SPEAKER_SM}</button>`;
+export function speakBtnHtml(payload, label = 'Read aloud') {
+  const txt = typeof payload === 'string' ? payload : (payload?.ml || payload?.en || '');
+  return `<button type="button" class="voice-mini" data-speak-text="${String(txt).replace(/"/g, '&quot;')}" aria-label="${label}">${ICON_SPEAKER_SM}</button>`;
 }
 
 export function renderNotebookShell({ modeLabel, progressText, ask, figureHtml, bodyHtml, showKeypad, keypadOpen, hintHtml, feedbackHtml, helpDisabled, helpPulse, mainLabel, mainGlad, showHelp = true, extraFootHtml = '' }) {
@@ -106,5 +107,5 @@ export function bindNotebookCommon(root, { ask, onHelp, onMain, onKey, onKeypadT
 export function renderExamTip(tip) {
   if (!tip) return '';
   const txt = tPlain(tip);
-  return `<div class="aidbox"><span class="exam-badge">UPST / TTC TIP</span>${txt}${speakBtnHtml(txt, 'Read exam tip')}</div>`;
+  return `<div class="aidbox"><span class="exam-badge">UPST / TTC TIP</span>${txt}${speakBtnHtml(tip, 'Read exam tip')}</div>`;
 }

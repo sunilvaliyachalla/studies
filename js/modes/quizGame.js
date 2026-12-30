@@ -152,10 +152,10 @@ export function mountQuizGame(container, chapter, { onProgressUpdate }) {
     `;
     const fbTxt = answered ? tPlain(q.explain || '') : '';
     const fbHtml = answered
-      ? `<div class="backsay ${picked === q.answer ? 'yes' : 'no'}">${picked === q.answer ? '✓ ' : '✗ '}${fbTxt}${fbTxt ? speakBtnHtml(fbTxt, 'Read explanation') : ''}</div>`
+      ? `<div class="backsay ${picked === q.answer ? 'yes' : 'no'}">${picked === q.answer ? '✓ ' : '✗ '}${fbTxt}${fbTxt ? speakBtnHtml(q.explain, 'Read explanation') : ''}</div>`
       : '';
     const hintTxt = hintOpen && q.hint ? tPlain(q.hint) : '';
-    const hintHtml = hintOpen && q.hint ? `<div class="aidbox">💡 ${hintTxt}${speakBtnHtml(hintTxt, 'Read hint')}</div>` : '';
+    const hintHtml = hintOpen && q.hint ? `<div class="aidbox">💡 ${hintTxt}${speakBtnHtml(q.hint, 'Read hint')}</div>` : '';
 
     container.innerHTML = `
       <div class="desk">

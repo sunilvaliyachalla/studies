@@ -60,9 +60,9 @@ export function mountLessonMode(container, chapter, mode, { onProgressUpdate }) 
     }
 
     const fbTxt = feedback ? tPlain(feedback.text) : '';
-    const feedbackHtml = feedback ? `<div class="backsay ${feedback.kind}">${fbTxt}${speakBtnHtml(fbTxt, 'Read feedback')}</div>` : '';
+    const feedbackHtml = feedback ? `<div class="backsay ${feedback.kind}">${fbTxt}${speakBtnHtml(feedback.text, 'Read feedback')}</div>` : '';
     const hintTxt = hintOpen && step.hint ? tPlain(step.hint) : '';
-    const hintHtml = (hintOpen && step.hint ? `<div class="aidbox">💡 ${hintTxt}${speakBtnHtml(hintTxt, 'Read hint')}</div>` : '') + (solved || step.showTipAlways ? renderExamTip(step.examTip) : '');
+    const hintHtml = (hintOpen && step.hint ? `<div class="aidbox">💡 ${hintTxt}${speakBtnHtml(step.hint, 'Read hint')}</div>` : '') + (solved || step.showTipAlways ? renderExamTip(step.examTip) : '');
 
     const mainLabel = isTaskCompleted
       ? (idx < steps.length - 1 ? 'Next → / അടുത്തത്' : 'Finish tab →')

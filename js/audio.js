@@ -1,5 +1,6 @@
-/* Rich Offline Audio Engine: Web Speech API (ml-IN / en-IN auto-read) + Web Audio API SFX */
+/* Rich Offline Audio Engine: Bundled Neural Malayalam MP3s (ml-IN-SobhanaNeural) + Web Speech Fallback + Web Audio SFX */
 import { getSound, setSound, getLang } from './store.js';
+import { ML_CLIPS } from '../audio/ml/clips.js';
 
 // Modes: 'all' (voice + tones), 'tones' (SFX only), 'off' (silent)
 const MODES = ['all', 'tones', 'off'];
@@ -11,6 +12,8 @@ let awake = false;
 let speakTimer = 0;
 let currentSpeaking = false;
 let speedIdx = 0;
+let player = null;
+let runToken = 0;
 const listeners = new Set();
 
 try {
@@ -18,7 +21,14 @@ try {
   if (SPEEDS.includes(s)) speedIdx = SPEEDS.indexOf(s);
 } catch {}
 
-// Normalize legacy 'on' -> 'all'
+function getPlayer() {
+  if (!player) {
+    player = new Audio();
+    player.preload = 'auto';
+  }
+  return player;
+}
+
 export function getAudioMode() {
   const m = getSound();
   if (m === 'on') return 'all';
@@ -32,6 +42,9 @@ export function getVoiceSpeed() {
 export function cycleVoiceSpeed() {
   speedIdx = (speedIdx + 1) % SPEEDS.length;
   try { localStorage.setItem(SPEED_KEY, String(SPEEDS[speedIdx])); } catch {}
+  if (player && !player.paused) {
+    try { player.playbackRate = SPEEDS[speedIdx]; } catch {}
+  }
   notify();
   return SPEEDS[speedIdx];
 }
@@ -43,7 +56,7 @@ export function onAudioChange(fn) {
 
 function notify() {
   listeners.forEach(fn => {
-    try { fn({ mode: getAudioMode(), speaking: currentSpeaking, speed: getVoiceSpeed(), hasVoice: !!pickBestVoice() }); } catch {}
+    try { fn({ mode: getAudioMode(), speaking: currentSpeaking, speed: getVoiceSpeed(), hasVoice: hasNativeVoice() }); } catch {}
   });
 }
 
@@ -62,8 +75,8 @@ export function unlockAudio() {
   } catch {}
 }
 
-window.addEventListener('pointerdown', unlockAudio, { passive: true, once: false });
-window.addEventListener('keydown', unlockAudio, { passive: true, once: false });
+window.addEventListener('pointerdown', unlockAudio, { passive: true });
+window.addEventListener('keydown', unlockAudio, { passive: true });
 
 if (typeof window !== 'undefined' && window.speechSynthesis) {
   try {
@@ -123,7 +136,14 @@ export function playSfx(kind) {
 }
 
 export function stopSpeech() {
+  runToken++;
   clearTimeout(speakTimer);
+  if (player) {
+    try {
+      player.pause();
+      player.onended = player.onerror = null;
+    } catch {}
+  }
   try {
     if (window.speechSynthesis) window.speechSynthesis.cancel();
   } catch {}
@@ -145,14 +165,11 @@ export function pickVoiceByLang(code) {
   }
 }
 
-function pickBestVoice() {
-  const lang = getLang();
-  if (lang === 'en') return pickVoiceByLang('en');
-  if (lang === 'ml') return pickVoiceByLang('ml') || pickVoiceByLang('en');
-  return pickVoiceByLang('ml') || pickVoiceByLang('en');
+export function hasNativeVoice() {
+  if (getLang() !== 'en' && Object.keys(ML_CLIPS).length > 0) return true;
+  return !!(pickVoiceByLang('ml') || pickVoiceByLang('en'));
 }
 
-/* Turn scientific symbols & formulas into natural spoken text */
 export function cleanForSpeech(raw) {
   return String(raw || '')
     .replace(/<[^>]+>/g, ' ')
@@ -178,62 +195,101 @@ export function cleanForSpeech(raw) {
     .replace(/÷/g, ' divided by ')
     .replace(/→|↔/g, ' to ')
     .replace(/∝/g, ' is proportional to ')
-    .replace(/≥/g, ' greater than or equal to ')
-    .replace(/≤/g, ' less than or equal to ')
     .replace(/−/g, ' minus ')
     .replace(/[✓✗★☆⏱💡🔁🔥🎮📋🏠]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
 
-function resolveSpeechText(content) {
+function findMlClip(mlRaw) {
+  if (!mlRaw) return null;
+  const key = String(mlRaw).trim();
+  if (ML_CLIPS[key]) return ML_CLIPS[key];
+  // Fallback if caller passed "Malayalam (English)" format
+  const stripped = key.replace(/\s*\([^)]*\)\s*$/, '').trim();
+  if (ML_CLIPS[stripped]) return ML_CLIPS[stripped];
+  return null;
+}
+
+function playBundledMl(file, token) {
+  return new Promise(resolve => {
+    const a = getPlayer();
+    const finish = ok => {
+      a.onended = a.onerror = null;
+      if (token === runToken && currentSpeaking) {
+        currentSpeaking = false;
+        notify();
+      }
+      resolve(ok);
+    };
+    a.onended = () => finish(true);
+    a.onerror = () => finish(false);
+    a.src = `./audio/ml/${file}`;
+    try { a.playbackRate = getVoiceSpeed(); } catch {}
+    currentSpeaking = true;
+    notify();
+    const p = a.play();
+    if (p && p.catch) {
+      p.catch(() => finish(false));
+    }
+  });
+}
+
+function speakSynthesis(content, token) {
+  if (!window.speechSynthesis) return false;
   const lang = getLang();
   const ml = typeof content === 'string' ? content : (content?.ml || '');
   const en = typeof content === 'string' ? content : (content?.en || '');
   const mlVoice = pickVoiceByLang('ml');
   const enVoice = pickVoiceByLang('en');
 
-  if (lang === 'en' && en) return { text: cleanForSpeech(en), langCode: 'en-IN', voice: enVoice };
-  if (lang === 'ml') {
-    if (mlVoice && ml) return { text: cleanForSpeech(ml), langCode: 'ml-IN', voice: mlVoice };
-    if (en && enVoice) return { text: cleanForSpeech(en), langCode: 'en-IN', voice: enVoice };
-    return { text: cleanForSpeech(ml || en), langCode: 'ml-IN', voice: null };
+  let text, langCode, voice;
+  if (lang === 'en' && en) {
+    text = cleanForSpeech(en); langCode = 'en-IN'; voice = enVoice;
+  } else if (mlVoice && ml) {
+    text = cleanForSpeech(ml); langCode = 'ml-IN'; voice = mlVoice;
+  } else if (en && enVoice) {
+    text = cleanForSpeech(en); langCode = 'en-IN'; voice = enVoice;
+  } else {
+    text = cleanForSpeech(en || ml); langCode = ml ? 'ml-IN' : 'en-IN'; voice = enVoice || mlVoice;
   }
-  // 'both' (ML+EN): prefer Malayalam voice reading Malayalam if installed, else Indian English reading English
-  if (mlVoice && ml) return { text: cleanForSpeech(ml), langCode: 'ml-IN', voice: mlVoice };
-  if (en && enVoice) return { text: cleanForSpeech(en), langCode: 'en-IN', voice: enVoice };
-  return { text: cleanForSpeech(en || ml), langCode: ml ? 'ml-IN' : 'en-IN', voice: enVoice || mlVoice };
+  if (!text) return false;
+
+  try {
+    const u = new SpeechSynthesisUtterance(text);
+    if (voice) u.voice = voice;
+    u.lang = voice?.lang || langCode;
+    u.rate = getVoiceSpeed();
+    u.pitch = 1.02;
+    u.onstart = () => { if (token === runToken) { currentSpeaking = true; notify(); } };
+    u.onend = () => { if (token === runToken) { currentSpeaking = false; notify(); } };
+    u.onerror = () => { if (token === runToken) { currentSpeaking = false; notify(); } };
+    if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+    window.speechSynthesis.speak(u);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function doSpeak(content, delay = 0, force = false) {
   const mode = getAudioMode();
   if (mode === 'off') return false;
   if (!force && mode !== 'all') return false;
-  if (!window.speechSynthesis) {
-    if (force) playSfx('tap');
-    return false;
-  }
-
-  const { text, langCode, voice } = resolveSpeechText(content);
-  if (!text) return false;
 
   stopSpeech();
-  const run = () => {
-    try {
-      const u = new SpeechSynthesisUtterance(text);
-      if (voice) u.voice = voice;
-      u.lang = voice?.lang || langCode;
-      u.rate = getVoiceSpeed();
-      u.pitch = 1.02;
-      u.onstart = () => { currentSpeaking = true; notify(); };
-      u.onend = () => { currentSpeaking = false; notify(); };
-      u.onerror = () => { currentSpeaking = false; notify(); };
-      if (window.speechSynthesis.paused) window.speechSynthesis.resume();
-      window.speechSynthesis.speak(u);
-    } catch {
-      currentSpeaking = false;
-      notify();
+  const token = runToken;
+  const lang = getLang();
+  const mlRaw = typeof content === 'string' ? content : (content?.ml || '');
+  const clipFile = lang !== 'en' ? findMlClip(mlRaw) : null;
+
+  const run = async () => {
+    if (token !== runToken) return;
+    if (clipFile) {
+      const ok = await playBundledMl(clipFile, token);
+      if (ok || token !== runToken) return;
     }
+    speakSynthesis(content, token);
   };
 
   if (delay > 0) speakTimer = setTimeout(run, delay);
@@ -241,19 +297,16 @@ function doSpeak(content, delay = 0, force = false) {
   return true;
 }
 
-/** Manual speaker-button click: reads even in 'tones' mode; returns false if silenced or unsupported */
 export function speak(content) {
   unlockAudio();
   return doSpeak(content, 0, true);
 }
 
-/** Automatic narration on step change / feedback / hint (fires only in 'all' mode after user gesture) */
 export function autoSpeak(content, afterTone = 'none') {
   if (getAudioMode() !== 'all' || !awake) return false;
   return doSpeak(content, WAIT_AFTER[afterTone] ?? 120, false);
 }
 
-/** Cycle: all (Voice + SFX) -> tones (SFX only) -> off (Muted) */
 export function toggleSound() {
   unlockAudio();
   const cur = getAudioMode();
@@ -269,8 +322,4 @@ export function toggleSound() {
   }
   notify();
   return next;
-}
-
-export function hasNativeVoice() {
-  return !!pickBestVoice();
 }
