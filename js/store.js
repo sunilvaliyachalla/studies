@@ -155,6 +155,6 @@ export function tPlain(obj, lang = getLang()) {
   const mlLow = ml.toLowerCase();
   const enLow = en.toLowerCase().trim();
   // Avoid duplicating "(Friction) (Friction)" or "(Contact) (Contact Force)"
-  if (mlLow.includes(enLow) || /\([a-z0-9\s/+\-.,&'’²³°Ωλθμ]+\)/i.test(ml)) return ml;
+  if (mlLow.includes(enLow) || /\([^)]*[a-z]{2,}[^)]*\)/i.test(ml)) return ml;
   return `${ml} (${en})`.trim();
 }

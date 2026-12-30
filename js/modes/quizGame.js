@@ -1,5 +1,5 @@
 /* Gamified Quiz Game Engine (XP, Streaks, Bonus Timer Bar, Retry Missed Questions, Stars) */
-import { renderSimFigure } from '../visuals/simulationStage.js';
+import { renderMiniFigure } from '../components/stageRenderer.js';
 import { renderNotebookShell, bindNotebookCommon, speakBtnHtml } from '../components/notebookPanel.js';
 import { recordQuizResult, getChapterProgress, tPlain } from '../store.js';
 import { playSfx, autoSpeak, speak } from '../audio.js';
@@ -69,7 +69,7 @@ export function mountQuizGame(container, chapter, { onProgressUpdate }) {
       container.innerHTML = `
         <div class="desk">
           <section class="board">
-            ${renderSimFigure(chapter.simId)}
+            ${renderMiniFigure(null, chapter.simId)}
             <div class="stage-hint">XP + Streak Bonus + Retry Missed Questions</div>
           </section>
           ${renderNotebookShell({
@@ -107,7 +107,7 @@ export function mountQuizGame(container, chapter, { onProgressUpdate }) {
       container.innerHTML = `
         <div class="desk">
           <section class="board">
-            ${renderSimFigure(chapter.simId)}
+            ${renderMiniFigure(null, chapter.simId)}
           </section>
           ${renderNotebookShell({
             modeLabel: 'Quiz Complete!',

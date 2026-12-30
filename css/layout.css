@@ -249,7 +249,7 @@
 }
 .syl-badge.done { background: var(--good); color: #fff; }
 .syl-item b { display: block; font-size: 14px; color: var(--deep); line-height: 1.25; }
-.syl-item span { display: block; font-size: 12px; color: var(--soft); margin-top: 2px; }
+.syl-item > div > span { display: block; font-size: 12px; color: var(--soft); margin-top: 2px; }
 
 .foot-page {
   background: var(--deep);
@@ -279,12 +279,13 @@ body.inside #app { height: 100vh; height: 100dvh; display: flex; flex-direction:
   flex: none;
   background: var(--deep);
   color: var(--chalk);
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) auto;
+  display: flex;
   align-items: center;
+  gap: 2px;
   z-index: 20;
 }
 .icon-btn {
+  flex: none;
   display: grid;
   place-items: center;
   width: 42px;
@@ -297,6 +298,8 @@ body.inside #app { height: 100vh; height: 100dvh; display: flex; flex-direction:
 }
 .icon-btn:hover { background: rgba(255, 255, 255, 0.08); }
 .bar h1 {
+  flex: 1 1 0;
+  min-width: 0;
   font-size: 17px;
   font-weight: 700;
   line-height: 1.15;
@@ -305,7 +308,7 @@ body.inside #app { height: 100vh; height: 100dvh; display: flex; flex-direction:
   text-overflow: ellipsis;
   padding: 2px 6px 0 2px;
 }
-.bar-right { display: inline-flex; align-items: center; gap: 2px; padding-right: 4px; }
+.bar-right { flex: none; margin-left: auto; display: inline-flex; align-items: center; gap: 2px; padding-right: 4px; }
 .snd {
   display: inline-flex;
   align-items: center;
@@ -666,7 +669,6 @@ body.inside #app { height: 100vh; height: 100dvh; display: flex; flex-direction:
 /* ---- Desktop Split Screen (>=860px) ---- */
 @media (min-width: 860px) {
   .hero .wrap { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr); align-items: center; }
-  .bar { grid-template-columns: 48px 44px auto minmax(0, 1fr) auto; }
   .bar h1 { font-size: 19px; padding-right: 14px; }
   .tabs { grid-column: auto; justify-content: flex-end; border-top: 0; }
   .tabs a { flex: 0 0 auto; padding: 13px 13px 9px; }

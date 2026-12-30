@@ -386,8 +386,66 @@ const SIM_LIBRARY = {
         <text x="210" y="182" text-anchor="middle" class="tx y" font-size="11.5">LPG Calorific Value ≈ 55,000 kJ/kg · Hydrogen = Highest</text>
       `);
     }
+  },
+  eclipse: {
+    defaults: { mode: 'solar' },
+    controls: s => `
+      <button type="button" class="bd-pill ${s.mode==='solar'?'on':''}" data-set="mode:solar">സൂര്യഗ്രഹണം (Solar)</button>
+      <button type="button" class="bd-pill ${s.mode==='lunar'?'on':''}" data-set="mode:lunar">ചന്ദ്രഗ്രഹണം (Lunar)</button>`,
+    render: s => {
+      const solar = s.mode === 'solar';
+      return svgWrap('0 0 420 194', `
+        <circle cx="54" cy="96" r="34" fill="#ffd257"/>
+        <text x="54" y="100" text-anchor="middle" class="tx k bo" font-size="12">Sun</text>
+        ${solar ? `
+          <circle cx="196" cy="96" r="14" fill="#f6f2e6" stroke="#ffd257" stroke-width="2"/>
+          <text x="196" y="68" text-anchor="middle" class="tx w bo" font-size="12">Moon</text>
+          <polygon points="196,82 326,88 326,104 196,110" fill="rgba(10,18,34,.82)"/>
+          <circle cx="326" cy="96" r="24" fill="#8fd0f5" stroke="#f6f2e6" stroke-width="2"/>
+          <text x="326" y="100" text-anchor="middle" class="tx k bo" font-size="11">Earth</text>
+          <text x="210" y="30" text-anchor="middle" class="tx y bo" font-size="14">സൂര്യഗ്രഹണം (Solar Eclipse — അമാവാസി / New Moon)</text>
+          <text x="210" y="176" text-anchor="middle" class="tx g bo" font-size="12.5">ചന്ദ്രന്റെ നിഴൽ ഭൂമിയിൽ വീഴുന്നു (Sun — Moon — Earth)</text>
+        ` : `
+          <circle cx="206" cy="96" r="26" fill="#8fd0f5" stroke="#f6f2e6" stroke-width="2"/>
+          <text x="206" y="100" text-anchor="middle" class="tx k bo" font-size="11">Earth</text>
+          <polygon points="206,70 338,79 338,113 206,122" fill="rgba(10,18,34,.82)"/>
+          <circle cx="332" cy="96" r="14" fill="#c9806f" stroke="#ffa294" stroke-width="2"/>
+          <text x="332" y="68" text-anchor="middle" class="tx p bo" font-size="12">Moon</text>
+          <text x="210" y="30" text-anchor="middle" class="tx y bo" font-size="14">ചന്ദ്രഗ്രഹണം (Lunar Eclipse — പൗർണ്ണമി / Full Moon)</text>
+          <text x="210" y="176" text-anchor="middle" class="tx g bo" font-size="12.5">ഭൂമിയുടെ നിഴൽ ചന്ദ്രനിൽ വീഴുന്നു (Sun — Earth — Moon)</text>
+        `}
+      `);
+    }
+  },
+  bmi: {
+    defaults: { kg: 60, cm: 165 },
+    controls: s => `
+      <label>ഭാരം (kg) <input type="range" data-k="kg" min="30" max="110" value="${s.kg}"><span class="val">${s.kg} kg</span></label>
+      <label>ഉയരം (cm) <input type="range" data-k="cm" min="130" max="195" value="${s.cm}"><span class="val">${s.cm} cm</span></label>`,
+    render: s => {
+      const m = s.cm / 100;
+      const bmi = (s.kg / (m * m)).toFixed(1);
+      const cls = bmi < 18.5 ? ['ഭാരക്കുറവ് (Underweight)', '#8fd0f5'] : bmi < 25 ? ['ആരോഗ്യകരം (Normal)', '#9be3ae'] : bmi < 30 ? ['അമിതഭാരം (Overweight)', '#ffd257'] : ['പൊണ്ണത്തടി (Obese)', '#ffa294'];
+      const pct = Math.min(98, Math.max(4, ((bmi - 12) / 28) * 100));
+      return svgWrap('0 0 420 194', `
+        <text x="210" y="30" text-anchor="middle" class="tx y bo" font-size="14">BMI = Mass(kg) ÷ Height(m)²</text>
+        <rect x="40" y="66" width="340" height="24" rx="12" fill="rgba(255,255,255,.1)" stroke="#f6f2e6" stroke-width="1.6"/>
+        <rect x="42" y="68" width="78" height="20" rx="10" fill="#8fd0f5"/>
+        <rect x="120" y="68" width="80" height="20" fill="#9be3ae"/>
+        <rect x="200" y="68" width="60" height="20" fill="#ffd257"/>
+        <rect x="260" y="68" width="118" height="20" rx="10" fill="#ffa294"/>
+        <circle cx="${42 + pct * 3.36}" cy="78" r="12" fill="#13294a" stroke="#fff" stroke-width="3"/>
+        <text x="210" y="132" text-anchor="middle" class="tx w bo" font-size="28">BMI = ${bmi}</text>
+        <text x="210" y="160" text-anchor="middle" font-size="15" font-weight="700" fill="${cls[1]}">${cls[0]}</text>
+        <text x="210" y="182" text-anchor="middle" class="tx w" font-size="11.5">Normal Range: 18.5 – 24.9 · SCERT VI Unit 9</text>
+      `);
+    }
   }
 };
+
+export function hasSim(simId) {
+  return Boolean(SIM_LIBRARY[simId]);
+}
 
 export function renderSimFigure(simId) {
   const sim = SIM_LIBRARY[simId] || SIM_LIBRARY.eco;

@@ -34,8 +34,13 @@ function parseRoute() {
   const raw = (window.location.hash || '#home').replace(/^#/, '');
   if (!raw || raw === 'home') return { view: 'home' };
   if (raw === 'syllabus') return { view: 'syllabus' };
-  if (raw === 'mock') return { view: 'mock' };
-  const [id, mode] = raw.split('/');
+  if (raw === 'mock' || raw.startsWith('mock/')) {
+    const scope = raw.split('/')[1] || 'all';
+    return { view: 'mock', scope };
+  }
+  const [idRaw, mode] = raw.split('/');
+  const legacyMap = { ch09: 'c6-01', ch10: 'c7-02' };
+  const id = legacyMap[idRaw] || idRaw;
   const meta = CHAPTERS.find(c => c.id === id);
   if (meta) return { view: 'lesson', meta, mode: mode || 'easy' };
   return { view: 'home' };
@@ -46,7 +51,7 @@ async function route() {
   const r = parseRoute();
   if (r.view === 'home') renderHome();
   else if (r.view === 'syllabus') renderSyllabus();
-  else if (r.view === 'mock') await renderMock();
+  else if (r.view === 'mock') await renderMock(r.scope);
   else if (r.view === 'lesson') await renderLesson(r.meta, r.mode);
 }
 
@@ -101,12 +106,12 @@ function renderHome() {
     <header class="hero">
       <div class="wrap">
         <div>
-          <span class="hero-kicker">Kerala SCERT V · VI · VII &amp; UPST / TTC</span>
+          <span class="hero-kicker">All 6 SCERT Books (V · VI · VII) &amp; UPST / TTC</span>
           <h1>ശാസ്ത്രപാഠം</h1>
-          <p class="lead">Interactive visual teaching studio for <b>UP School Teacher (UPST / TTC / KTET)</b> exams — grounded in SCERT Kerala Basic Science (Class 5–7, Parts 1 &amp; 2) and Physics/Chemistry competitive syllabus.</p>
+          <p class="lead">Full standalone interactive lessons &amp; exams for every unit of <b>SCERT Kerala Basic Science Classes 5, 6 &amp; 7 (Parts 1 &amp; 2)</b> plus all <b>24 UPST Physics &amp; Chemistry</b> syllabus topics — with bundled neural Malayalam audio.</p>
           <div class="cta">
             <a class="go" href="#${lastMeta.id}/easy">${lastId ? 'Continue / തുടരുക' : 'Start Learning / തുടങ്ങാം'} →</a>
-            <a class="go-sec" href="#mock">⏱ Mock Exam</a>
+            <a class="go-sec" href="#mock/all">⏱ Grand Mock (30 Qs)</a>
             <a class="go-sec" href="#syllabus">📋 Syllabus Map (${SYLLABUS_TOPICS.length})</a>
             <div class="lang-pills" role="group" aria-label="Language">
               ${[['both','ML+EN'],['ml','മലയാളം'],['en','EN']].map(([id,lbl]) =>
@@ -115,7 +120,7 @@ function renderHome() {
             </div>
           </div>
           <div class="cov-strip">
-            <span><b>${cov.pct}%</b> Book Coverage</span>
+            <span><b>${cov.pct}%</b> Book Coverage (${CHAPTERS.length} chapters)</span>
             <div class="cov-bar"><i style="width:${cov.pct}%"></i></div>
             <span>⭐ ${stars} Stars</span>
             <span>⚡ ${xp} XP</span>
@@ -126,6 +131,16 @@ function renderHome() {
     </header>
 
     <main class="wrap">
+      <div class="hub-bar" style="border-bottom:0;padding-bottom:4px">
+        <div class="filter-row" aria-label="Book-wise Mock Exams">
+          <span style="font-size:13px;font-weight:750;color:var(--deep);align-self:center;margin-right:4px">⏱ Book-wise Exams:</span>
+          <a class="chip" href="#mock/c5" style="text-decoration:none">Class 5 Mock</a>
+          <a class="chip" href="#mock/c6" style="text-decoration:none">Class 6 Mock</a>
+          <a class="chip" href="#mock/c7" style="text-decoration:none">Class 7 Mock</a>
+          <a class="chip" href="#mock/phychem" style="text-decoration:none">Phy &amp; Chem Mock</a>
+          <a class="chip on" href="#mock/all" style="text-decoration:none">Full UPST Mock</a>
+        </div>
+      </div>
       <div class="hub-bar">
         <div class="filter-row">
           <button type="button" class="chip ${homeFilter==='all'?'on':''}" data-f="all">All (${CHAPTERS.length})</button>
@@ -138,7 +153,7 @@ function renderHome() {
 
     <footer class="foot-page">
       <div class="wrap">
-        <p><b>Zero-Build ES6 Modular App · Ready for GitHub Pages.</b> All progress, stars, XP, and exam analytics are saved locally on your device using <code>localStorage</code>. No login, no ads, no external tracking.</p>
+        <p><b>Zero-Build ES6 Modular App · Ready for GitHub Pages.</b> All 37 chapters, progress, stars, XP, and exam analytics are saved locally on your device using <code>localStorage</code>. No login, no ads, no external tracking.</p>
         <p>Add new subjects or chapters anytime by creating a file from <code>data/chapters/chapter-template.js</code> and registering it in <code>data/syllabus.js</code>.</p>
         <button type="button" class="plainb" id="btn-reset">Reset Progress / പുരോഗതി മായ്ക്കുക</button>
       </div>
@@ -166,13 +181,13 @@ function renderSyllabus() {
   app.innerHTML = `
     ${renderHeader('സിലബസ് കവറേജ് · Syllabus Map', { showDrawer: false })}
     <main class="wrap syllabus-page">
-      <h2 style="font-size:24px;color:var(--deep)">100% SCERT Class 5–7 &amp; UPST Rankfile Topic Map</h2>
-      <p style="color:var(--soft);margin-top:4px">Every chapter from the uploaded SCERT Kerala Basic Science textbooks and every Physics &amp; Chemistry topic from your UPST/TTC syllabus screenshots maps directly to an interactive module.</p>
+      <h2 style="font-size:24px;color:var(--deep)">100% 1:1 SCERT Class 5–7 &amp; UPST Rankfile Topic Map</h2>
+      <p style="color:var(--soft);margin-top:4px">Every single unit across all 6 SCERT Kerala Basic Science textbooks (27 standalone chapters) plus all 24 Physics &amp; Chemistry rankfile topics maps directly to an interactive module with Malayalam MP3 audio.</p>
       ${groups.map(g => {
         const list = SYLLABUS_TOPICS.filter(x => x.group === g);
         return `
           <section class="part">
-            <h2 style="font-size:19px">${g} (${list.length})</h2>
+            <h2 style="font-size:19px">${g}</h2>
             <div class="syl-grid">
               ${list.map((it, i) => {
                 const p = getChapterProgress(it.chapterId);
@@ -191,25 +206,39 @@ function renderSyllabus() {
   bindHeaderEvents(app, { chapters: CHAPTERS, onRerender: renderSyllabus });
 }
 
-async function renderMock() {
+async function renderMock(scope = 'all') {
   document.body.classList.add('inside');
-  app.innerHTML = `${renderHeader('UPST / TTC Full Mock Exam')}<div id="mode-host" class="desk" style="flex:1;min-height:0;align-items:center;justify-content:center;color:var(--chalk)">Loading question bank across all chapters...</div>`;
-  bindHeaderEvents(app, { chapters: CHAPTERS, onRerender: renderMock });
+  const scopeMeta = {
+    c5: { label: 'SCERT Class 5 Mock Exam (Parts 1 & 2)', target: 20 },
+    c6: { label: 'SCERT Class 6 Mock Exam (Parts 1 & 2)', target: 20 },
+    c7: { label: 'SCERT Class 7 Mock Exam (Parts 1 & 2)', target: 20 },
+    phychem: { label: 'UPST Physics & Chemistry Mock Exam', target: 20 },
+    all: { label: 'UPST / TTC Grand Science Mock Exam (All 6 Books)', target: 30 }
+  }[scope] || { label: 'UPST / TTC Grand Science Mock Exam', target: 30 };
 
+  app.innerHTML = `${renderHeader(scopeMeta.label)}<div id="mode-host" class="desk" style="flex:1;min-height:0;align-items:center;justify-content:center;color:var(--chalk)">Loading question bank...</div>`;
+  bindHeaderEvents(app, { chapters: CHAPTERS, onRerender: () => renderMock(scope) });
+
+  const poolChapters = scope === 'all' ? CHAPTERS : CHAPTERS.filter(c => c.part === scope);
   const all = [];
-  for (const meta of CHAPTERS) {
+  for (const meta of poolChapters) {
     try {
       const ch = await loadChapter(meta);
-      (ch.quiz || []).slice(0, 2).forEach(q => all.push({ ...q, chapterTitle: `${meta.num}. ${meta.title.en}` }));
+      (ch.quiz || []).forEach(q => all.push({ ...q, chapterTitle: `${meta.num}. ${meta.title.en}` }));
     } catch (_) {}
   }
-  const picked = all.slice(0, 24);
+  // Shuffle deterministically-fresh on each launch using Fisher-Yates
+  for (let i = all.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [all[i], all[j]] = [all[j], all[i]];
+  }
+  const picked = all.slice(0, Math.min(scopeMeta.target, all.length));
   const host = app.querySelector('#mode-host');
   host.style = 'flex:1;min-height:0;display:flex;flex-direction:column';
   activeCleanup = mountExamEngine(host, {
-    title: 'UPST / TTC Grand Science Mock Exam',
+    title: scopeMeta.label,
     questions: picked,
-    durationSec: 20 * 60
+    durationSec: picked.length * 45
   });
 }
 

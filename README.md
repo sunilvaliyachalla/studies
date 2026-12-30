@@ -4,16 +4,16 @@ A **zero-build, multi-file, pure HTML5 + CSS + Native ES6 Modules** interactive 
 
 ## Features
 - **Universal Subject-Agnostic Engine** — Plug in any new subject (Maths, Social Science, Malayalam, Pedagogy, etc.) using `data/chapters/chapter-template.js` and registering it in `data/syllabus.js`.
-- **Brilliant-Style Split-Screen UI** — Deep navy interactive chalkboard (`#1d3a5f`), wooden rail (`#b98a4e`), crisp graph-paper notebook (`#d9e8f5`), voice readout toggle (`ml-IN` / `en-IN` Web Speech API), soft numeric keypad, and sticky `Help me` / `Check` bottom buttons.
+- **Brilliant-Style Split-Screen UI** — Deep navy interactive chalkboard (`#1d3a5f`), wooden rail (`#b98a4e`), crisp graph-paper notebook (`#d9e8f5`), bundled **neural Malayalam audio** (`752` `ml-IN-SobhanaNeural` MP3 clips + Web Speech fallback), speed toggle (`0.8×` / `0.95×` / `1.15×`), soft numeric keypad, and sticky `Help me` / `Check` bottom buttons.
 - **5 Reusable Interactive Visual Engines (`js/visuals/`)**:
-  - `diagramLab.js` — 2D SVG diagrams with clickable hotspots
+  - `diagramLab.js` — 2D SVG diagrams with clickable hotspots (`nutrition`, `skeleton`, `flower`, `mixtures`, `cell`, `farming`, `digestion`, `heart`, `waste`, `foodsafe`, etc.)
   - `processFlow.js` — Step-by-step cycles, reactions & timelines
-  - `simulationStage.js` — Interactive sliders & toggles (`v=u+at`, `v=fλ`, `W=Fs`, `V=IR`, `°C↔°F↔K`, `∠i=∠r`, Moon phases, Hydro dam, Germination, pH scale, etc.)
+  - `simulationStage.js` — Interactive sliders & toggles (`v=u+at`, `v=fλ`, `W=Fs`, `V=IR`, `°C↔°F↔K`, `∠i=∠r`, Moon phases, Solar/Lunar Eclipse, BMI calculator, Hydro dam, Germination, pH scale, etc.)
   - `classifierBoard.js` — Drag-and-drop & tap-to-sort buckets
   - `tileBuilder.js` — Colored tiles assembled into dashed drop zones
-- **6 Learning & Assessment Modes**: `Easy start`, `Try it`, `Spot it`, `See why`, `Play` (XP, streaks, retry missed questions, stars), and `Exam` (countdown timer, clickable question palette, mark-for-review, instant analytics).
-- **100% Book Coverage Tracker** — All 27 uploaded SCERT Class 5–7 Basic Science units + all 24 rankfile Physics & Chemistry topics mapped in `data/syllabus.js`.
-- **Fully Offline / Privacy-First** — Bundled local fonts (`Anek Malayalam`, `Anek Latin`, `Kalam`) and `localStorage` persistence.
+- **6 Learning & Assessment Modes + Book-wise Mock Exams**: `Easy start`, `Try it`, `Spot it`, `See why`, `Play` (XP, streaks, retry missed questions, stars), and `Exam` (countdown timer, clickable question palette, mark-for-review, instant analytics). Includes **242 MCQs** across Class 5 (40), Class 6 (72), Class 7 (80), and UPST Phy & Chem (50), plus shuffled Mock Exams (`#mock/c5`, `#mock/c6`, `#mock/c7`, `#mock/phychem`, `#mock/all`).
+- **100% 1:1 Book Coverage Tracker (37 Chapters · 51 Topics)** — All 8 Class 5 units (`ch01`–`ch08`), all 9 Class 6 units (`c6-01`–`c6-09`), all 10 Class 7 units (`c7-01`–`c7-10`), and all 24 rankfile Physics & Chemistry topics (`ch11`–`ch20`) mapped in `data/syllabus.js`.
+- **Fully Offline / Privacy-First** — Bundled local fonts (`Anek Malayalam`, `Anek Latin`, `Kalam`), bundled MP3 audio (`audio/ml/`), and `localStorage` persistence.
 
 ## Local Preview
 Because native ES6 modules (`type="module"`) require HTTP (not `file://`):

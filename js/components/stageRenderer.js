@@ -1,7 +1,7 @@
 /* Universal Stage Renderer — Dispatches any declarative visual engine from chapter data */
 import { mountDiagramLab, renderThumb } from '../visuals/diagramLab.js';
 import { mountProcessFlow } from '../visuals/processFlow.js';
-import { mountSimulationStage, renderSimFigure } from '../visuals/simulationStage.js';
+import { mountSimulationStage, renderSimFigure, hasSim } from '../visuals/simulationStage.js';
 import { mountClassifierBoard } from '../visuals/classifierBoard.js';
 import { mountTileBuilder } from '../visuals/tileBuilder.js';
 
@@ -23,16 +23,18 @@ export function renderStage(el, visualSpec, callbacks = {}) {
   } else if (type === 'tiles') {
     mountTileBuilder(el, { ...visualSpec, onComplete: callbacks.onComplete });
   } else if (type === 'figure') {
-    el.innerHTML = renderSimFigure(visualSpec.simId || visualSpec.preset);
+    const id = visualSpec.simId || visualSpec.preset;
+    el.innerHTML = hasSim(id) ? renderSimFigure(id) : renderThumb(id || 'eco');
   } else if (type === 'thumb') {
     el.innerHTML = renderThumb(visualSpec.preset || 'eco');
   } else {
-    el.innerHTML = renderSimFigure(visualSpec.simId || 'eco');
+    const id = visualSpec.simId || 'eco';
+    el.innerHTML = hasSim(id) ? renderSimFigure(id) : renderThumb(id);
   }
 }
 
 export function renderMiniFigure(visualSpec, fallbackSimId) {
-  if (!visualSpec) return renderSimFigure(fallbackSimId || 'eco');
-  if (visualSpec.simId) return renderSimFigure(visualSpec.simId);
-  return renderThumb(visualSpec.preset || fallbackSimId || 'eco');
+  if (!visualSpec) return hasSim(fallbackSimId) ? renderSimFigure(fallbackSimId) : renderThumb(fallbackSimId || 'eco');
+  if (visualSpec.simId && hasSim(visualSpec.simId)) return renderSimFigure(visualSpec.simId);
+  return renderThumb(visualSpec.preset || visualSpec.simId || fallbackSimId || 'eco');
 }
