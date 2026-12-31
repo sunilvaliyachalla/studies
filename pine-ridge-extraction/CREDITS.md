@@ -11,16 +11,11 @@ All downloaded external assets in `public/` are **CC0 1.0 Universal (Public Doma
 | `public/textures/snow/*.ktx2` | Snow 02 (`1k` Diffuse, Normal GL, Roughness) | https://polyhaven.com/a/snow_02 | CC0 |
 | `public/textures/bark/*.ktx2` | Bark Brown 02 (`1k` Diffuse, Normal GL, Roughness) | https://polyhaven.com/a/bark_brown_02 | CC0 |
 | `public/basis/*` | Basis Universal transcoder (KTX2 textures) | `node_modules/three/examples/jsm/libs/basis/` (Apache 2.0) | Apache 2.0 |
-| `public/draco/*` | Three.js Draco glTF Decoder | `node_modules/three/examples/jsm/libs/draco/gltf/` (Apache 2.0) | Apache 2.0 |
+| `public/models/plants.glb`, `public/textures/plants/*` | Fir Tree 01, Searsia Lucida, Grass Medium 02 | https://polyhaven.com | CC0 |
+| `public/models/rocks.glb` | Rock Moss Set 01 | https://polyhaven.com/a/rock_moss_set_01 | CC0 |
+| bodies and faces in `guard`, `guard2`, `guard_snow`, `sniper`, `heavy`, `arms` | MakeHuman system assets | https://static.makehumancommunity.org/ | CC0 |
 
 The `.ktx2` files are GPU-compressed versions of the original JPGs in `assets-src/textures/`, made by `tools/build_textures.py`.
 
-## Procedural Fallback Models
-`rifle.glb`, `enemy.glb`, `pine_tree.glb`, and `rock.glb` are built procedurally at runtime (multi-part tactical carbine, articulated soldiers, drooping alpha-masked pine trees, displaced alpine boulders textured with the real CC0 `dark_rock` and `bark_brown_02` maps) so the game stays well under the web size budget and achieves smooth WebGL2 instanced performance. You can drop any custom `.glb` (including Draco/Meshopt-compressed models) into `public/models/` at any time to override them automatically:
-- `public/models/rifle.glb`
-- `public/models/enemy.glb`
-- `public/models/pine_tree.glb`
-- `public/models/rock.glb`
-- `public/hdri/forest_sky.hdr` (replace with any HDRI)
-
-If you drop in CC-BY models from Sketchfab, record the author and source URL here.
+## Made for our own games
+Clothes, gear, rifle, helicopter, radar, gate, antenna, barrel, crate and all animations come from `nizhal-douthyam`, the other game in this repository, whose scripts made them. `tools/build_models.mjs` turns them into the phone-sized files in `public/models/`.
