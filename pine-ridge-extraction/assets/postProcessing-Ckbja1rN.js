@@ -1,4 +1,4 @@
-var y=Object.defineProperty;var w=(a,s,e)=>s in a?y(a,s,{enumerable:!0,configurable:!0,writable:!0,value:e}):a[s]=e;var t=(a,s,e)=>w(a,typeof s!="symbol"?s+"":s,e);import{H as C,I as c,c as n,V as p}from"./three-Caqbty-l.js";import{E as S,R as M,$ as R,a as u,B as E,T as I,b as r,S as T,c as m,d as h,e as d}from"./postfx-DeLnV3Hk.js";class F extends m{constructor(){const e=new n(new p(.5,.72)),o=new n(.28),i=new n(20);super("PineGodRaysEffect",`
+var y=Object.defineProperty;var w=(a,s,e)=>s in a?y(a,s,{enumerable:!0,configurable:!0,writable:!0,value:e}):a[s]=e;var t=(a,s,e)=>w(a,typeof s!="symbol"?s+"":s,e);import{H as C,I as c,c as n,V as p}from"./three-CVcNLlFK.js";import{E as S,R as M,$ as R,a as u,B as E,T as I,b as r,S as T,c as m,d as h,e as d}from"./postfx-ChDBw70P.js";class F extends m{constructor(){const e=new n(new p(.5,.72)),o=new n(.28),i=new n(20);super("PineGodRaysEffect",`
       uniform vec2 uSunPos;
       uniform float uIntensity;
       uniform float uSamples;
