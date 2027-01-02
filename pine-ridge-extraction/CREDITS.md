@@ -13,11 +13,11 @@ All downloaded external assets in `public/` are **CC0 1.0 Universal (Public Doma
 | `public/basis/*` | Basis Universal transcoder (KTX2 textures) | `node_modules/three/examples/jsm/libs/basis/` (Apache 2.0) | Apache 2.0 |
 | `public/models/plants.glb`, `public/textures/plants/*` | Fir Tree 01, Searsia Lucida, Grass Medium 02 | https://polyhaven.com | CC0 |
 | `public/models/rocks.glb` | Rock Moss Set 01 | https://polyhaven.com/a/rock_moss_set_01 | CC0 |
-| bodies and faces in `guard`, `guard2`, `guard_snow`, `sniper`, `heavy`, `general`, `arms` | MakeHuman system assets | https://static.makehumancommunity.org/ | CC0 |
+| bodies and faces in `guard`, `guard2`, `guard_snow`, `sniper`, `heavy`, `general`, `ghost`, `pilot`, `arms` | MakeHuman system assets | https://static.makehumancommunity.org/ | CC0 |
 
 The `.ktx2` files are GPU-compressed versions of the original JPGs in `assets-src/textures/`, made by `tools/build_textures.py`.
 
 ## Made for our own games
 Clothes, gear, rifle, helicopter, radar, gate, antenna, barrel, crate, truck, container, fuel tank, generator, sandbags and all animations of people come from `nizhal-douthyam`, the other game in this repository, whose scripts made them. `tools/build_models.mjs` turns them into the phone-sized files in `public/models/`.
 
-The guard dog, time bomb, reactor core, sentry gun, drone, missile launcher, console, tent, watchtower, light mast and barbed wire were made for this game by `tools/guard_dog.py` and `tools/mission_models.py`.
+The guard dog, time bomb, reactor core, sentry gun, drone, missile launcher, console, tent, watchtower, light mast and barbed wire were made for this game by `tools/guard_dog.py` and `tools/mission_models.py`, the camouflage net and the wreck by `tools/long_watch.py`.
